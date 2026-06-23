@@ -1,0 +1,190 @@
+# =============================================================================
+# Redrob Ranking Challenge — Feature Weights Configuration
+# v2.0 — Post-audit fixes applied 2026-06-20
+# =============================================================================
+# Audit-driven changes from ranking_audit_report:
+#   FIX-1: f2_has_product_company reduced to 0.000 (saturated — 100% in top-100)
+#   FIX-2: f11_skill_trust reduced to 0.005 (saturated — 100% in top-100)
+#   FIX-2b: f8_skill_duration_score reduced to 0.010 (CoV 3.4% — near-saturated)
+#   FIX-2c: f14_tenure_stability reduced to 0.010 (lift -0.003 — no signal)
+#   FIX-6:  f1_retrieval_domain_evidence raised to 0.160 (highest-discriminating)
+#   FIX-6b: f10_retrieval_skill_depth raised to 0.090 (CoV 75% — best discriminator)
+#   FIX-6c: f9_assessment_composite raised to 0.110 (only verified signal)
+#   FIX-6d: f3_ai_role_months raised to 0.090 (lift +0.864)
+#   FIX-6e: f13_ai_yoe_focused raised to 0.080 (lift +0.899)
+#   FIX-6f: f15_availability raised to 0.075 (second driver within top-100)
+#   FIX-6g: f18_external_validation raised to 0.065 (CoV 39%)
+#   FIX-6h: f19_notice_period raised to 0.025 (slight improvement)
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Component weights
+# ---------------------------------------------------------------------------
+component_weights:
+
+  # --- Career Evidence ---
+  # FIX-1: f2 dropped to 0.000 — binary constant in top-100, no discrimination.
+  # f2 still acts as the trigger for services_only_penalty — the penalty handles it.
+  # FIX-6: f1 raised from 0.135 → 0.160 (highest lift, highest CoV in top-100)
+  # FIX-6d: f3 raised from 0.075 → 0.090 (lift +0.864, second-strongest separator)
+  career_evidence:
+    f1_retrieval_domain_evidence: 0.160   # FIX-6: was 0.135 — retrieval system evidence in descriptions
+    f2_has_product_company:       0.000   # FIX-1: was 0.080 — saturated constant; penalty handles it
+    f3_ai_role_months:            0.090   # FIX-6d: was 0.075 — total AI career months
+    f5_title_tier:                0.060   # Unchanged — current title tier A/B/C/D
+
+  # --- Skills ---
+  # FIX-6c: f9 raised from 0.090 → 0.110 — only verified signal, floor lowered to 0.25
+  # FIX-6b: f10 raised from 0.060 → 0.090 — highest within-top-100 CoV (75%)
+  # FIX-2b: f8 reduced from 0.030 → 0.010 — saturated at 0.997 avg in top-100
+  # FIX-2: f11 reduced from 0.020 → 0.005 — saturated at 1.000 avg in top-100
+  skills:
+    f9_assessment_composite:      0.110   # FIX-6c: was 0.090 — verified assessment score
+    f10_retrieval_skill_depth:    0.090   # FIX-6b: was 0.060 — retrieval skills ≥advanced ≥6mo
+    f8_skill_duration_score:      0.010   # FIX-2b: was 0.030 — near-saturated, low impact
+    f11_skill_trust:              0.005   # FIX-2: was 0.020 — fully saturated, 0% CoV in top-100
+
+  # --- Experience ---
+  # FIX-6e: f13 raised from 0.070 → 0.080 (lift +0.899, strongest lift after career titles)
+  # FIX-2c: f14 reduced from 0.030 → 0.010 (lift -0.003, zero signal)
+  experience:
+    f13_ai_yoe_focused:           0.080   # FIX-6e: was 0.070 — AI-career fraction
+    f12_yoe_fit:                  0.050   # Unchanged
+    f14_tenure_stability:         0.010   # FIX-2c: was 0.030 — no discriminating lift
+
+  # --- Behavioral ---
+  # FIX-6f: f15 raised from 0.060 → 0.075 (second driver in top-50 vs bottom-50)
+  behavioral:
+    f15_availability:             0.075   # FIX-6f: was 0.060 — open_to_work × recency
+    f16_response_reliability:     0.035   # Unchanged
+    f17_platform_engagement:      0.025   # Unchanged
+
+  # --- Trust ---
+  # FIX-6g: f18 raised from 0.050 → 0.065 (CoV 39%, meaningful GitHub differentiation)
+  trust:
+    f18_external_validation:      0.065   # FIX-6g: was 0.050 — GitHub + verification
+
+  # --- Availability ---
+  # FIX-6h: f19 raised from 0.020 → 0.025 (small improvement for JD preference signal)
+  availability:
+    f19_notice_period:            0.025   # FIX-6h: was 0.020
+    f20_geography_fit:            0.030   # Unchanged
+
+  # --- Consistency / Seniority ---
+  # FIX-3 is applied in the code (consistency.py) — management terms removed from seniority set
+  # Weight reduced from 0.025 → 0.015 to match inverted signal correction
+  consistency:
+    f23_seniority_signal:         0.015   # FIX-3 weight: was 0.025 — seniority set fixed in code
+
+
+# ---------------------------------------------------------------------------
+# Behavioral multiplier
+# ---------------------------------------------------------------------------
+# Instead of adding behavioral scores additively, the availability_composite
+# is also applied as a sigmoid-shaped multiplier to the base score.
+# This ensures "perfect on paper but not available" candidates are penalized.
+#
+# multiplier = behavioral_multiplier_floor +
+#              (1 - behavioral_multiplier_floor) * f15_availability
+#
+behavioral_multiplier:
+  enabled: true
+  floor: 0.50    # Minimum multiplier even if availability = 0 (never zero a live candidate)
+  feature: "f15_availability"
+
+# ---------------------------------------------------------------------------
+# Penalties (applied multiplicatively to final score)
+# ---------------------------------------------------------------------------
+penalties:
+
+  # Services-only career: ALL roles at known services firms
+  services_only:
+    enabled: true
+    multiplier: 0.45    # 55% penalty — JD explicitly rejects pure services career
+
+  # Honeypot: score zeroed completely
+  honeypot:
+    score: 0.0          # Hard zero — never appears in rankings
+
+  # Tier-D title (HR Manager, Accountant, etc.) with no AI career history
+  # Prevents keyword-stuffer from scoring high via skill count
+  non_tech_no_ai_history:
+    enabled: true
+    multiplier: 0.30    # 70% penalty — title AND career mismatch
+    # Applied when: f5_title_tier <= 0.1 AND f3_ai_role_months < 0.05
+
+  # Stale profile: not active in 180+ days AND not open to work
+  stale_unavailable:
+    enabled: true
+    multiplier: 0.60
+    # Applied when: derived_days_since_active > 180 AND NOT open_to_work_flag
+
+  # FIX-5: Computer Vision / Speech / Robotics specialist without retrieval evidence.
+  # JD explicitly states: "people whose primary expertise is CV, speech, or robotics
+  # without significant NLP/IR exposure... you'd be re-learning fundamentals here."
+  # Applied when: title contains CV/speech/robotics terms
+  # AND f1_retrieval_domain_evidence < 0.20
+  # AND matched_retrieval_skills count < 2
+  cv_speech_robotics_specialist:
+    enabled: true
+    multiplier: 0.65
+    # Trigger keywords checked against current_title_lower
+    trigger_title_keywords:
+      - "computer vision"
+      - "cv engineer"
+      - "speech"
+      - "robotics"
+      - "autonomous"
+      - "object detection"
+    f1_threshold: 0.20     # Retrieval domain evidence threshold
+    retrieval_skill_threshold: 2  # Minimum retrieval skills to avoid penalty
+
+# ---------------------------------------------------------------------------
+# Multipliers (applied multiplicatively, can boost or reduce)
+# ---------------------------------------------------------------------------
+multipliers:
+
+  # YoE consistency multiplier (from f21)
+  # Applied to total score: score × f21_yoe_consistency
+  yoe_consistency:
+    enabled: true
+    weight: 1.0         # Full weight — major honeypot signal
+
+  # Skill credibility multiplier (from f22)
+  # Applied to skills component only: skills_score × f22_skill_credibility
+  skill_credibility:
+    enabled: true
+    weight: 1.0
+
+  # Career trajectory boost for current AI role
+  # f6 is computed in features but applied as a multiplier on career evidence
+  career_trajectory:
+    enabled: true
+    additive_weight: 0.0    # Not additive — used as multiplier only
+    multiplier_feature: "f6_career_trajectory"
+    multiplier_range: [0.7, 1.0]   # Clamp career_trajectory to this range
+
+  # Production deployment boost: strong evidence of shipped systems
+  # f7 feeds directly into career evidence additive sum
+  production_deployment:
+    enabled: true
+    additive_weight: 0.015     # Bonus for strong production evidence
+
+# ---------------------------------------------------------------------------
+# Score normalization
+# ---------------------------------------------------------------------------
+normalization:
+  # Method: min-max rescaling of raw scores to [output_min, output_max]
+  # This ensures the submission CSV has meaningful score spread
+  method: "minmax"
+  output_min: 0.05
+  output_max: 0.99
+  # Apply to top-100 scores for submission (full pool normalized for diagnostics)
+  apply_to_top100: true
+
+# ---------------------------------------------------------------------------
+# Tie-breaking (applied when two candidates have equal rounded scores)
+# ---------------------------------------------------------------------------
+tiebreak:
+  # Primary: candidate_id ascending (required by submission spec for equal scores)
+  primary: "candidate_id_asc"

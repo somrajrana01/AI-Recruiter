@@ -1,0 +1,23 @@
+# Redrob Ranking Challenge — Python Dependencies
+# Phase 1 (load, normalize, features) uses stdlib only.
+# Phase 2 will add scoring dependencies.
+
+# Core (stdlib-only for Phase 1 — these are documentation)
+# json       — stdlib, JSONL parsing
+# gzip       — stdlib, gzip support
+# datetime   — stdlib, date parsing
+# pathlib    — stdlib, path handling
+# dataclasses — stdlib, models
+# typing     — stdlib, type hints
+# logging    — stdlib, logging
+# abc        — stdlib, abstract base classes
+
+# Configuration
+PyYAML>=6.0.1,<7.0
+
+# Testing
+pytest>=7.4.0,<8.0
+
+# Phase 2 (scoring, ranking) — install when needed:
+# numpy>=1.24.0,<2.0        — vector operations
+# pandas>=2.0.0,<3.0        — tabular analysis (optional)

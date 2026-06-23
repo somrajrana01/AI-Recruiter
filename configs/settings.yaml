@@ -1,0 +1,322 @@
+# =============================================================================
+# Redrob Ranking Challenge — Master Configuration
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Paths
+# ---------------------------------------------------------------------------
+paths:
+  data_dir: "../[PUB] India_runs_data_and_ai_challenge/India_runs_data_and_ai_challenge"
+  candidates_file: "candidates.jsonl"
+  output_dir: "../outputs"
+  logs_dir: "../logs"
+  models_dir: "../models"
+
+# ---------------------------------------------------------------------------
+# Dataset
+# ---------------------------------------------------------------------------
+dataset:
+  expected_count: 100000
+  encoding: "utf-8"
+  # Stream in chunks to keep peak RAM manageable
+  stream_chunk_size: 5000
+  # Date used as "today" for all recency calculations
+  reference_date: "2026-06-20"
+
+# ---------------------------------------------------------------------------
+# Normalization
+# ---------------------------------------------------------------------------
+normalization:
+  # Services firms — candidates whose ENTIRE career is at these firms
+  # receive a services_only_penalty
+  services_firms:
+    - "tcs"
+    - "wipro"
+    - "infosys"
+    - "accenture"
+    - "cognizant"
+    - "capgemini"
+    - "hcl"
+    - "tech mahindra"
+    - "ibm"
+    - "atos"
+    - "dxc"
+    - "ntt"
+    - "mphasis"
+    - "hexaware"
+    - "ltimindtree"
+    - "persistent"
+    - "mindtree"
+    - "hexaware"
+    - "niit"
+    - "kpit"
+
+# ---------------------------------------------------------------------------
+# JD — Core Skill Lists
+# ---------------------------------------------------------------------------
+jd:
+  # Tier 1: Retrieval-specific (highest weight in scoring)
+  retrieval_skills:
+    - "faiss"
+    - "milvus"
+    - "pinecone"
+    - "qdrant"
+    - "weaviate"
+    - "opensearch"
+    - "elasticsearch"
+    - "pgvector"
+    - "semantic search"
+    - "vector search"
+    - "rag"
+    - "hybrid search"
+    - "bm25"
+    - "dense retrieval"
+    - "sparse retrieval"
+    - "learning to rank"
+    - "reranking"
+    - "approximate nearest neighbor"
+    - "ann"
+    - "vector database"
+    - "vector db"
+    - "embedding index"
+
+  # Tier 2: General ML/AI skills relevant to this JD
+  core_ai_skills:
+    - "nlp"
+    - "llms"
+    - "fine-tuning llms"
+    - "fine tuning"
+    - "lora"
+    - "qlora"
+    - "peft"
+    - "transformers"
+    - "hugging face"
+    - "pytorch"
+    - "tensorflow"
+    - "deep learning"
+    - "neural networks"
+    - "bert"
+    - "gpt"
+    - "sentence transformers"
+    - "embeddings"
+    - "mlflow"
+    - "kubeflow"
+    - "weights & biases"
+    - "weights and biases"
+    - "feature engineering"
+    - "recommendation systems"
+    - "information retrieval"
+    - "ranking"
+    - "search"
+    - "langchain"
+    - "llamaindex"
+    - "rag pipeline"
+    - "vector embeddings"
+    - "text embeddings"
+    - "scikit-learn"
+    - "sklearn"
+    - "xgboost"
+    - "lightgbm"
+    - "statistical modeling"
+    - "a/b testing"
+    - "data science"
+    - "machine learning"
+    - "artificial intelligence"
+
+  # Tier 3: Adjacent/supporting skills
+  supporting_skills:
+    - "python"
+    - "sql"
+    - "spark"
+    - "airflow"
+    - "kafka"
+    - "docker"
+    - "kubernetes"
+    - "aws"
+    - "gcp"
+    - "azure"
+    - "fastapi"
+    - "flask"
+    - "redis"
+    - "postgresql"
+    - "mongodb"
+    - "data pipelines"
+    - "etl"
+    - "dbt"
+    - "snowflake"
+    - "bigquery"
+
+  # Retrieval/ranking evidence keywords for description scanning
+  domain_evidence_keywords:
+    - "ranking"
+    - "search"
+    - "recommendation"
+    - "retrieval"
+    - "vector"
+    - "embedding"
+    - "index"
+    - "query"
+    - "rerank"
+    - "recall"
+    - "precision"
+    - "relevance"
+    - "semantic"
+    - "similarity"
+    - "nearest neighbor"
+    - "ann"
+
+  # Production deployment evidence keywords
+  production_keywords:
+    - "production"
+    - "deployed"
+    - "scaled"
+    - "real users"
+    - "at scale"
+    - "serving"
+    - "latency"
+    - "throughput"
+    - "inference"
+    - "a/b test"
+    - "online"
+    - "rollout"
+    - "live system"
+    - "shipped"
+    - "launched"
+
+  # Action verbs that indicate ownership/building
+  ownership_verbs:
+    - "built"
+    - "designed"
+    - "deployed"
+    - "shipped"
+    - "owned"
+    - "architected"
+    - "implemented"
+    - "developed"
+    - "led"
+    - "created"
+    - "established"
+
+  # Title tiers for current_title classification
+  title_tiers:
+    tier_a:  # Score: 1.0
+      - "ml engineer"
+      - "machine learning engineer"
+      - "senior machine learning engineer"
+      - "staff machine learning engineer"
+      - "principal machine learning engineer"
+      - "ai engineer"
+      - "senior ai engineer"
+      - "lead ai engineer"
+      - "search engineer"
+      - "recommendation systems engineer"
+      - "applied scientist"
+      - "applied ml engineer"
+      - "ai research engineer"
+      - "senior ai research engineer"
+      - "data scientist"
+      - "senior data scientist"
+      - "staff data scientist"
+      - "nlp engineer"
+      - "research scientist"
+      - "junior ml engineer"
+      - "deep learning engineer"
+    tier_b:  # Score: 0.75
+      - "data engineer"
+      - "senior data engineer"
+      - "analytics engineer"
+      - "backend engineer"
+      - "software engineer"
+      - "senior software engineer"
+      - "full stack developer"
+      - "cloud engineer"
+      - "platform engineer"
+      - "research engineer"
+    tier_c:  # Score: 0.5
+      - "data analyst"
+      - "devops engineer"
+      - "sre"
+      - "qa engineer"
+      - "mobile developer"
+      - "frontend engineer"
+      - ".net developer"
+      - "java developer"
+    tier_d:  # Score: 0.1 — noise candidates
+      - "business analyst"
+      - "operations manager"
+      - "marketing manager"
+      - "hr manager"
+      - "graphic designer"
+      - "accountant"
+      - "customer support"
+      - "sales executive"
+      - "civil engineer"
+      - "mechanical engineer"
+      - "content writer"
+      - "project manager"
+
+  # AI-relevant keywords for title detection in career history
+  ai_title_keywords:
+    - "ml"
+    - "machine learning"
+    - "ai "
+    - "artificial intelligence"
+    - "data scientist"
+    - "nlp"
+    - "search"
+    - "recommendation"
+    - "ranking"
+    - "retrieval"
+    - "applied scientist"
+    - "deep learning"
+    - "research scientist"
+    - "applied ml"
+
+# ---------------------------------------------------------------------------
+# Geography
+# ---------------------------------------------------------------------------
+geography:
+  preferred_cities:
+    - "pune"
+    - "noida"
+  good_cities:
+    - "hyderabad"
+    - "mumbai"
+    - "delhi"
+    - "bangalore"
+    - "bengaluru"
+    - "gurgaon"
+    - "gurugram"
+    - "chennai"
+    - "kolkata"
+
+# ---------------------------------------------------------------------------
+# Honeypot Detection Thresholds
+# ---------------------------------------------------------------------------
+honeypot:
+  # Minimum flag score to mark as honeypot
+  exclusion_threshold: 2.0
+  # How many years of YoE discrepancy triggers a flag
+  yoe_discrepancy_years: 3.0
+  # Salary inversion: if min > max, it's a flag
+  check_salary_inversion: true
+  # Expert skill with 0 months duration
+  expert_zero_duration_flag_score: 3.0
+  # YoE discrepancy flag score
+  yoe_discrepancy_flag_score: 2.0
+  # Salary inversion flag score
+  salary_inversion_flag_score: 1.0
+  # Endorsements >> connections flag
+  endorsement_ratio_threshold: 3.0
+  endorsement_min_connections: 25
+  endorsement_flag_score: 1.0
+
+# ---------------------------------------------------------------------------
+# Logging
+# ---------------------------------------------------------------------------
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+  datefmt: "%Y-%m-%d %H:%M:%S"
+  file: "ranker.log"
+  console: true
